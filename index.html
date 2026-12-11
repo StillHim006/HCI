@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المشاريع والتقارير</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6f9;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 1.8rem;
+      color: #2c3e50;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 20px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: right;
+      border-bottom: 1px solid #e0e0e0;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #3498db;
+      color: #fff;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    tr:hover {
+      background: #f1f1f1;
+    }
+
+    button {
+      display: block;
+      padding: 12px 25px;
+      margin: 20px auto 0;
+      background: #2ecc71;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #27ae60;
+    }
+
+    button:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #7f8c8d;
+    }
+
+    .badge-project {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #e3f2fd;
+      color: #1565c0;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .badge-report {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #fff3e0;
+      color: #e65100;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        padding: 20px 15px;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+      }
+
+      th, td {
+        padding: 10px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📚 المشاريع والتقارير</h1>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم المشروع/التقرير</th>
+            <th>اسم الطالب الأول</th>
+            <th>اسم الطالب الثاني</th>
+            <th>اسم الطالب الثالث</th>
+            <th>اسم الطالب الرابع</th>
+            <th>النوع</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr>
+            <td colspan="7" class="loading">جارٍ تحميل البيانات...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <button id="refreshBtn">🔄 إعادة تحميل</button>
+  </div>
+
+  <script>
+    // ✅ رابط الـ Apps Script الخاص بالمستودع الجديد
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxqQ_IMAbjHWd-dncF0Mxm_5BCvebjP6uqzJ2Mv6zneGgxfz9LjAYhoPQjBDGE6hUvr/exec';
+
+    const tableBody = document.getElementById('tableBody');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    async function fetchProjects() {
+      tableBody.innerHTML = `<tr><td colspan="7" class="loading">جارٍ تحميل البيانات...</td></tr>`;
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = 'جارٍ التحميل...';
+
+      try {
+        const response = await fetch(`${WEB_APP_URL}?action=getProjects&_=${Date.now()}`);
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error('البيانات المستلمة ليست مصفوفة');
+        }
+
+        if (data.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="7" class="loading">لا توجد بيانات مسجلة بعد.</td></tr>`;
+          return;
+        }
+
+        tableBody.innerHTML = data.map((item, index) => {
+          const typeText = (item.type || '—').trim();
+          let typeBadge = escapeHtml(typeText);
+          if (typeText.includes('مشروع')) {
+            typeBadge = `<span class="badge-project">${escapeHtml(typeText)}</span>`;
+          } else if (typeText.includes('تقرير')) {
+            typeBadge = `<span class="badge-report">${escapeHtml(typeText)}</span>`;
+          }
+
+          return `
+            <tr>
+              <td>${index + 1}</td>
+              <td><strong>${escapeHtml(item.project_name || '—')}</strong></td>
+              <td>${escapeHtml(item.student_1 || '—')}</td>
+              <td>${escapeHtml(item.student_2 || '—')}</td>
+              <td>${escapeHtml(item.student_3 || '—')}</td>
+              <td>${escapeHtml(item.student_4 || '—')}</td>
+              <td>${typeBadge}</td>
+            </tr>
+          `;
+        }).join('');
+
+      } catch (error) {
+        console.error(error);
+        tableBody.innerHTML = `<tr><td colspan="7" class="loading" style="color:#e74c3c;">❌ فشل تحميل البيانات. تأكد من الرابط والاتصال.</td></tr>`;
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '🔄 إعادة تحميل';
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    window.addEventListener('DOMContentLoaded', fetchProjects);
+    refreshBtn.addEventListener('click', fetchProjects);
+  </script>
+</body>
+</html>
