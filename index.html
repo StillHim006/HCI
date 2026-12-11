@@ -5,199 +5,688 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>المشاريع والتقارير</title>
 <style>
+  :root {
+    --bg: #f4f6f9; --surface: #ffffff; --text: #333; --text-muted: #7f8c8d;
+    --border: #e0e0e0; --primary: #3498db; --primary-hover: #2980b9;
+    --success: #2ecc71; --success-hover: #27ae60; --danger: #e74c3c;
+    --row-even: #f9f9f9; --row-hover: #f1f1f1;
+    --row-project: #f0f7ff; --row-project-even: #e6f0fa;
+    --row-report: #fffbf0; --row-report-even: #fdf3e6;
+    --shadow: 0 4px 15px rgba(0,0,0,0.1);
+    --debug-bg: #2c3e50; --debug-text: #ecf0f1;
+    --input-bg: #fff; --badge-project-bg: #e3f2fd; --badge-project-fg: #1565c0;
+    --badge-report-bg: #fff3e0; --badge-report-fg: #e65100;
+  }
+  body.dark {
+    --bg: #0f172a; --surface: #1e293b; --text: #e2e8f0; --text-muted: #94a3b8;
+    --border: #334155; --primary: #3b82f6; --primary-hover: #2563eb;
+    --success: #10b981; --success-hover: #059669; --danger: #ef4444;
+    --row-even: #243147; --row-hover: #334155;
+    --row-project: #1e3a5f; --row-project-even: #1a3352;
+    --row-report: #3d2f1a; --row-report-even: #352a17;
+    --shadow: 0 4px 15px rgba(0,0,0,0.5);
+    --debug-bg: #0a0a0a; --debug-text: #7dd3fc;
+    --input-bg: #0f172a; --badge-project-bg: #1e3a5f; --badge-project-fg: #60a5fa;
+    --badge-report-bg: #3d2f1a; --badge-report-fg: #fb923c;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #f4f6f9; color: #333; line-height: 1.6;
+    background: var(--bg); color: var(--text); line-height: 1.6;
     padding: 20px; display: flex; justify-content: center;
     align-items: flex-start; min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
   }
   .container {
-    width: 100%; max-width: 1100px; background: #fff;
-    padding: 30px; border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    width: 100%; max-width: 1200px; background: var(--surface);
+    padding: 25px; border-radius: 12px; box-shadow: var(--shadow);
+    transition: background 0.3s;
   }
-  h1 { text-align: center; margin-bottom: 20px; font-size: 1.8rem; color: #2c3e50; }
-  .controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-  button {
-    padding: 12px 25px; background: #2ecc71; color: #fff;
-    border: none; border-radius: 8px; font-size: 1rem;
-    font-weight: 600; cursor: pointer; transition: background 0.3s;
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; gap: 15px; flex-wrap: wrap;
   }
-  button:hover:not(:disabled) { background: #27ae60; }
-  button:disabled { background: #95a5a6; cursor: not-allowed; }
-  button.debug { background: #3498db; }
-  button.debug:hover:not(:disabled) { background: #2980b9; }
-  .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; border: 1px solid #e0e0e0; }
-  table { width: 100%; border-collapse: collapse; min-width: 800px; }
-  th, td { padding: 12px 15px; text-align: right; border-bottom: 1px solid #e0e0e0; white-space: nowrap; }
-  th { background: #3498db; color: #fff; font-weight: 600; position: sticky; top: 0; }
-  tr:nth-child(even) { background: #f9f9f9; }
-  tr:hover { background: #f1f1f1; }
-  .loading, .error-msg, .empty-msg { text-align: center; padding: 30px; font-size: 1rem; }
-  .loading { color: #7f8c8d; }
-  .error-msg { color: #e74c3c; background: #fdecea; border-radius: 8px; }
-  .empty-msg { color: #95a5a6; }
-  .badge-project {
+  h1 { font-size: 1.6rem; color: var(--text); }
+  #themeBtn {
+    background: var(--row-hover); border: 1px solid var(--border);
+    color: var(--text); font-size: 1.2rem; padding: 8px 14px;
+    border-radius: 8px; cursor: pointer;
+  }
+  #themeBtn:hover { background: var(--row-even); }
+
+  .stats {
+    display: flex; gap: 12px; margin-bottom: 15px; flex-wrap: wrap;
+  }
+  .stat {
+    flex: 1; min-width: 120px; padding: 12px 16px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; display: flex; flex-direction: column; align-items: center;
+  }
+  .stat-label { font-size: 0.85rem; color: var(--text-muted); }
+  .stat-value { font-size: 1.5rem; font-weight: 700; }
+  .stat-project .stat-value { color: var(--primary); }
+  .stat-report .stat-value { color: #e67e22; }
+
+  .toolbar {
+    display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap;
+  }
+  .toolbar input[type="text"] {
+    flex: 1; min-width: 200px; padding: 11px 14px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 1rem; background: var(--input-bg); color: var(--text);
+  }
+  .toolbar input[type="text"]:focus { outline: 2px solid var(--primary); }
+  .toolbar button {
+    padding: 11px 18px; border: none; border-radius: 8px;
+    font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .toolbar button:hover:not(:disabled) { transform: translateY(-1px); }
+  .toolbar button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-refresh { background: var(--success); color: #fff; }
+  .btn-refresh:hover:not(:disabled) { background: var(--success-hover); }
+  .btn-auto { background: var(--row-hover); color: var(--text); border: 1px solid var(--border) !important; }
+  .btn-auto.active { background: var(--primary); color: #fff; border-color: var(--primary) !important; }
+  .btn-export { background: #9b59b6; color: #fff; }
+  .btn-export:hover:not(:disabled) { background: #8e44ad; }
+  .btn-print { background: #34495e; color: #fff; }
+  .btn-print:hover:not(:disabled) { background: #2c3e50; }
+  .btn-debug { background: var(--row-hover); color: var(--text); border: 1px solid var(--border) !important; }
+
+  .table-wrapper {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    border-radius: 8px; border: 1px solid var(--border);
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  th, td {
+    padding: 12px 15px; text-align: right;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  th {
+    background: var(--primary); color: #fff; font-weight: 600;
+    position: sticky; top: 0; cursor: pointer; user-select: none;
+    transition: background 0.2s;
+  }
+  th:hover { background: var(--primary-hover); }
+  th .sort-ind { font-size: 0.75rem; opacity: 0.7; margin-right: 4px; }
+  th.sorted { background: var(--primary-hover); }
+  tbody tr { transition: background 0.15s; cursor: pointer; }
+  tbody tr:nth-child(even) { background: var(--row-even); }
+  tbody tr:hover { background: var(--row-hover); }
+  tbody tr.row-project { background: var(--row-project); }
+  tbody tr.row-report { background: var(--row-report); }
+  tbody tr.row-project:nth-child(even) { background: var(--row-project-even); }
+  tbody tr.row-report:nth-child(even) { background: var(--row-report-even); }
+  tbody tr.row-project:hover { background: var(--row-hover); }
+  tbody tr.row-report:hover { background: var(--row-hover); }
+
+  .loading, .error-msg, .empty-msg {
+    text-align: center; padding: 40px; font-size: 1rem;
+  }
+  .loading { color: var(--text-muted); }
+  .error-msg { color: var(--danger); background: rgba(231,76,60,0.1); }
+  .empty-msg { color: var(--text-muted); }
+
+  .badge-project, .badge-report {
     display: inline-block; padding: 4px 10px; border-radius: 6px;
-    background: #e3f2fd; color: #1565c0; font-weight: 600; font-size: 0.85rem;
+    font-weight: 600; font-size: 0.85rem;
   }
-  .badge-report {
-    display: inline-block; padding: 4px 10px; border-radius: 6px;
-    background: #fff3e0; color: #e65100; font-weight: 600; font-size: 0.85rem;
+  .badge-project { background: var(--badge-project-bg); color: var(--badge-project-fg); }
+  .badge-report  { background: var(--badge-report-bg);  color: var(--badge-report-fg); }
+
+  .share-btn {
+    background: none; border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 8px; cursor: pointer;
+    font-size: 1rem; color: var(--text);
   }
+  .share-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .pagination {
+    display: flex; justify-content: center; align-items: center;
+    gap: 12px; margin-top: 20px; flex-wrap: wrap;
+  }
+  .pagination button {
+    padding: 9px 18px; background: var(--primary); color: #fff;
+    border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+  }
+  .pagination button:disabled {
+    background: var(--row-hover); color: var(--text-muted); cursor: not-allowed;
+  }
+  .pagination select {
+    padding: 8px 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--input-bg); color: var(--text);
+    font-size: 0.9rem;
+  }
+  #pageInfo { font-size: 0.9rem; color: var(--text-muted); }
+
+  /* Modal */
+  .modal {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,0.6); align-items: center; justify-content: center;
+    padding: 20px; animation: fadeIn 0.2s;
+  }
+  .modal.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-content {
+    background: var(--surface); border-radius: 12px;
+    padding: 30px; max-width: 600px; width: 100%;
+    max-height: 90vh; overflow-y: auto; position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    animation: slideUp 0.25s;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-close {
+    position: absolute; top: 15px; left: 15px;
+    background: none; border: none; font-size: 1.4rem;
+    cursor: pointer; color: var(--text-muted); padding: 5px;
+  }
+  .modal-close:hover { color: var(--danger); }
+  .modal-content h2 {
+    font-size: 1.4rem; margin-bottom: 12px; padding-left: 30px;
+    word-break: break-word;
+  }
+  .modal-badge { margin-bottom: 20px; }
+  .modal-details {
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+    border-top: 1px solid var(--border); padding-top: 20px;
+  }
+  .detail-row {
+    display: flex; justify-content: space-between; gap: 15px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: var(--text-muted); font-weight: 600; }
+  .detail-value { font-weight: 500; word-break: break-word; text-align: left; flex: 1; }
+  .modal-actions {
+    margin-top: 25px; display: flex; gap: 10px; justify-content: flex-end;
+  }
+  .modal-actions button {
+    padding: 11px 20px; border: none; border-radius: 8px;
+    font-weight: 600; cursor: pointer; font-size: 0.95rem;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary { background: var(--row-hover); color: var(--text); border: 1px solid var(--border); }
+
   #debugBox {
     display: none; margin-top: 20px; padding: 15px;
-    background: #2c3e50; color: #ecf0f1; border-radius: 8px;
-    font-family: 'Consolas', monospace; font-size: 0.85rem;
-    white-space: pre-wrap; word-break: break-all; max-height: 300px; overflow: auto;
+    background: var(--debug-bg); color: var(--debug-text);
+    border-radius: 8px; font-family: 'Consolas', monospace;
+    font-size: 0.85rem; white-space: pre-wrap; word-break: break-all;
+    max-height: 300px; overflow: auto;
   }
-  @media (max-width: 600px) {
+
+  .toast {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: var(--success); color: white; padding: 12px 24px;
+    border-radius: 8px; font-weight: 600; opacity: 0;
+    transition: all 0.3s; z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2); pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.error { background: var(--danger); }
+
+  @media (max-width: 700px) {
     body { padding: 10px; }
-    .container { padding: 20px 15px; }
-    h1 { font-size: 1.4rem; }
-    th, td { padding: 10px; font-size: 0.9rem; }
+    .container { padding: 15px; }
+    h1 { font-size: 1.3rem; }
+    .toolbar { gap: 6px; }
+    .toolbar input { min-width: 100%; }
+    .toolbar button { flex: 1; padding: 10px 12px; font-size: 0.85rem; }
+    .stat { min-width: 90px; padding: 10px; }
+    .stat-value { font-size: 1.2rem; }
+    th, td { padding: 10px; font-size: 0.85rem; }
+    .modal-content { padding: 20px; }
+    .detail-row { flex-direction: column; gap: 4px; }
+    .detail-value { text-align: right; }
+  }
+
+  /* Print */
+  @media print {
+    body { padding: 0; background: #fff; color: #000; }
+    .container { box-shadow: none; padding: 0; max-width: 100%; background: #fff; }
+    header, .toolbar, .pagination, .stats, #debugBox, .share-btn, .modal {
+      display: none !important;
+    }
+    h1 { font-size: 18pt; margin-bottom: 15px; color: #000; }
+    .table-wrapper { border: none; overflow: visible; }
+    table { min-width: 0; width: 100%; }
+    th {
+      background: #eee !important; color: #000 !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      cursor: default;
+    }
+    th .sort-ind { display: none; }
+    tr { page-break-inside: avoid; }
+    th, td { padding: 6px 8px; font-size: 10pt; border-color: #ccc; }
+    tbody tr { background: transparent !important; }
+    .badge-project, .badge-report {
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
   }
 </style>
 </head>
 <body>
   <div class="container">
-    <h1>📚 المشاريع والتقارير</h1>
+    <header>
+      <h1>📚 المشاريع والتقارير</h1>
+      <button id="themeBtn" title="تبديل الوضع الليلي">🌙</button>
+    </header>
 
-    <div class="controls">
-      <button id="refreshBtn">🔄 إعادة تحميل</button>
-      <button id="debugBtn" class="debug">🐛 تشخيص</button>
+    <div class="stats" id="stats"></div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="🔍 بحث بالاسم أو المشروع أو النوع...">
+      <button id="refreshBtn" class="btn-refresh">🔄 إعادة تحميل</button>
+      <button id="autoRefreshBtn" class="btn-auto" title="تحديث تلقائي كل 30 ثانية">▶️ تحديث تلقائي</button>
+      <button id="exportBtn" class="btn-export" title="تصدير CSV">📤 CSV</button>
+      <button id="printBtn" class="btn-print" title="طباعة">🖨️ طباعة</button>
+      <button id="debugBtn" class="btn-debug" title="تشخيص">🐛</button>
     </div>
 
     <div class="table-wrapper">
       <table>
         <thead>
           <tr>
-            <th>#</th>
-            <th>اسم المشروع/التقرير</th>
-            <th>اسم الطالب الأول</th>
-            <th>اسم الطالب الثاني</th>
-            <th>اسم الطالب الثالث</th>
-            <th>اسم الطالب الرابع</th>
-            <th>النوع</th>
+            <th data-sort="row_index" class="sorted"># <span class="sort-ind">▲</span></th>
+            <th data-sort="project_name">اسم المشروع/التقرير <span class="sort-ind"></span></th>
+            <th data-sort="student_1">اسم الطالب الأول <span class="sort-ind"></span></th>
+            <th data-sort="student_2">اسم الطالب الثاني <span class="sort-ind"></span></th>
+            <th data-sort="student_3">اسم الطالب الثالث <span class="sort-ind"></span></th>
+            <th data-sort="student_4">اسم الطالب الرابع <span class="sort-ind"></span></th>
+            <th data-sort="type">النوع <span class="sort-ind"></span></th>
+            <th>مشاركة</th>
           </tr>
         </thead>
         <tbody id="tableBody">
-          <tr><td colspan="7" class="loading">جارٍ تحميل البيانات...</td></tr>
+          <tr><td colspan="8" class="loading">جارٍ تحميل البيانات...</td></tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="pagination">
+      <button id="prevBtn">→ السابق</button>
+      <span id="pageInfo">—</span>
+      <button id="nextBtn">التالي ←</button>
+      <select id="pageSize">
+        <option value="10">10 / صفحة</option>
+        <option value="20" selected>20 / صفحة</option>
+        <option value="50">50 / صفحة</option>
+        <option value="9999">عرض الكل</option>
+      </select>
     </div>
 
     <div id="debugBox"></div>
   </div>
 
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="modalCancel">إغلاق</button>
+        <button class="btn-primary" id="modalShareBtn">🔗 مشاركة الرابط</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // ✅ الرابط الجديد
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwl9SKqNqMcUSFYY2LrrFy3JMdwghP0WMsYS8NUXVic4yXJnvh57Ap9pWKjzpubCTr5/exec';
+    // ✅ الرابط الحالي
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyqyXB92T7X_poP0_0IA7QPVderW8Gr6k6-A48O48EOsAzKsOzvJW_7YMqhUuF_G3B0/exec';
 
-    const tableBody = document.getElementById('tableBody');
-    const refreshBtn = document.getElementById('refreshBtn');
-    const debugBtn = document.getElementById('debugBtn');
-    const debugBox = document.getElementById('debugBox');
+    // ---------- State ----------
+    let allData = [];
+    let filteredData = [];
+    let currentSort = { key: 'row_index', dir: 'asc' };
+    let currentPage = 1;
+    let pageSize = 20;
+    let searchTerm = '';
+    let autoRefreshTimer = null;
+    let currentModalItem = null;
 
+    // ---------- DOM ----------
+    const tableBody    = document.getElementById('tableBody');
+    const refreshBtn   = document.getElementById('refreshBtn');
+    const autoBtn      = document.getElementById('autoRefreshBtn');
+    const exportBtn    = document.getElementById('exportBtn');
+    const printBtn     = document.getElementById('printBtn');
+    const debugBtn     = document.getElementById('debugBtn');
+    const debugBox     = document.getElementById('debugBox');
+    const searchInput  = document.getElementById('searchInput');
+    const statsDiv     = document.getElementById('stats');
+    const prevBtn      = document.getElementById('prevBtn');
+    const nextBtn      = document.getElementById('nextBtn');
+    const pageInfo     = document.getElementById('pageInfo');
+    const pageSizeSel  = document.getElementById('pageSize');
+    const themeBtn     = document.getElementById('themeBtn');
+    const modal        = document.getElementById('modal');
+    const modalBody    = document.getElementById('modalBody');
+    const modalClose   = document.getElementById('modalClose');
+    const modalCancel  = document.getElementById('modalCancel');
+    const modalShare   = document.getElementById('modalShareBtn');
+
+    // ---------- Utils ----------
     function escapeHtml(t) {
       const d = document.createElement('div');
-      d.textContent = t;
+      d.textContent = t == null ? '' : t;
       return d.innerHTML;
     }
-
-    function showError(msg, raw) {
-      tableBody.innerHTML = `<tr><td colspan="7" class="error-msg">❌ ${escapeHtml(msg)}</td></tr>`;
-      if (raw) {
-        debugBox.style.display = 'block';
-        debugBox.textContent = '=== ERROR DETAILS ===\n' + raw;
-      }
+    function toast(msg, isError) {
+      const t = document.createElement('div');
+      t.className = 'toast' + (isError ? ' error' : '');
+      t.textContent = msg;
+      document.body.appendChild(t);
+      requestAnimationFrame(() => t.classList.add('show'));
+      setTimeout(() => {
+        t.classList.remove('show');
+        setTimeout(() => t.remove(), 350);
+      }, 2600);
+    }
+    function badgeFor(type) {
+      const t = (type || '').trim();
+      if (t.includes('مشروع')) return `<span class="badge-project">${escapeHtml(t)}</span>`;
+      if (t.includes('تقرير')) return `<span class="badge-report">${escapeHtml(t)}</span>`;
+      return escapeHtml(t || '—');
+    }
+    function rowClassFor(type) {
+      const t = (type || '');
+      if (t.includes('مشروع')) return 'row-project';
+      if (t.includes('تقرير')) return 'row-report';
+      return '';
     }
 
-    async function loadData() {
-      tableBody.innerHTML = `<tr><td colspan="7" class="loading">جارٍ تحميل البيانات...</td></tr>`;
-      refreshBtn.disabled = true;
-      refreshBtn.textContent = 'جارٍ التحميل...';
+    // ---------- Theme ----------
+    function applyTheme(dark) {
+      document.body.classList.toggle('dark', dark);
+      themeBtn.textContent = dark ? '☀️' : '🌙';
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+    }
+    (function initTheme() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('theme') || 'light'; } catch {}
+      applyTheme(saved === 'dark');
+    })();
+    themeBtn.addEventListener('click', () => {
+      applyTheme(!document.body.classList.contains('dark'));
+    });
+
+    // ---------- Load ----------
+    async function loadData(silent) {
+      if (!silent) {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = '⏳ تحميل...';
+      }
 
       const url = WEB_APP_URL + '?action=getProjects&_=' + Date.now();
-
       try {
-        const res = await fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow' });
-
-        if (!res.ok) {
-          showError(`HTTP ${res.status} ${res.statusText}. جرّب تفتح الرابط مباشرة بالمتصفح.`, `URL: ${url}\nStatus: ${res.status}`);
-          return;
-        }
-
-        const text = await res.text();
-
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (parseErr) {
-          showError('السيرفر ما رجّع JSON صالح.', `URL: ${url}\n\nRAW RESPONSE:\n${text.substring(0, 1000)}`);
-          return;
-        }
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
 
         if (data && !Array.isArray(data) && data.error) {
-          showError('خطأ من السيرفر: ' + data.error, JSON.stringify(data, null, 2));
-          return;
+          throw new Error('Backend: ' + data.error);
         }
-
         if (!Array.isArray(data)) {
-          showError('شكل البيانات غير متوقع.', JSON.stringify(data, null, 2));
-          return;
+          throw new Error('Unexpected response');
         }
 
-        if (data.length === 0) {
-          tableBody.innerHTML = `<tr><td colspan="7" class="empty-msg">📭 لا توجد بيانات مسجلة بعد.</td></tr>`;
-          return;
-        }
-
-        tableBody.innerHTML = data.map((item, i) => {
-          const typeText = (item.type || '').trim();
-          let badge = escapeHtml(typeText || '—');
-          if (typeText.includes('مشروع')) badge = `<span class="badge-project">${escapeHtml(typeText)}</span>`;
-          else if (typeText.includes('تقرير')) badge = `<span class="badge-report">${escapeHtml(typeText)}</span>`;
-          return `
-            <tr>
-              <td>${i + 1}</td>
-              <td><strong>${escapeHtml(item.project_name || '—')}</strong></td>
-              <td>${escapeHtml(item.student_1 || '—')}</td>
-              <td>${escapeHtml(item.student_2 || '—')}</td>
-              <td>${escapeHtml(item.student_3 || '—')}</td>
-              <td>${escapeHtml(item.student_4 || '—')}</td>
-              <td>${badge}</td>
-            </tr>`;
-        }).join('');
+        allData = data;
+        currentPage = 1;
+        render();
+        if (!silent) toast('✅ تم التحديث (' + data.length + ' سجل)');
 
       } catch (err) {
-        showError('فشل الاتصال: ' + err.message, `URL: ${url}\n\nError: ${err.message}\n\nأسباب محتملة:\n- الرابط ميت (404) → أعد النشر\n- Who has access ≠ Anyone\n- Ad blocker يحجب script.google.com`);
+        tableBody.innerHTML = `<tr><td colspan="8" class="error-msg">❌ ${escapeHtml(err.message)}</td></tr>`;
+        if (!silent) toast('فشل التحميل: ' + err.message, true);
       } finally {
         refreshBtn.disabled = false;
         refreshBtn.textContent = '🔄 إعادة تحميل';
       }
     }
 
-    async function runDiagnose() {
+    // ---------- Filter / Sort / Render ----------
+    function applyFilter(data) {
+      if (!searchTerm) return data;
+      const t = searchTerm.toLowerCase();
+      return data.filter(x =>
+        [x.project_name, x.student_1, x.student_2, x.student_3, x.student_4, x.type]
+          .some(v => String(v || '').toLowerCase().includes(t))
+      );
+    }
+    function applySort(data) {
+      const { key, dir } = currentSort;
+      return [...data].sort((a, b) => {
+        let va = a[key], vb = b[key];
+        if (key === 'row_index') { va = Number(va); vb = Number(vb); return dir === 'asc' ? va - vb : vb - va; }
+        va = String(va || ''); vb = String(vb || '');
+        return dir === 'asc' ? va.localeCompare(vb, 'ar') : vb.localeCompare(va, 'ar');
+      });
+    }
+    function updateStats() {
+      const total = filteredData.length;
+      const projects = filteredData.filter(x => (x.type || '').includes('مشروع')).length;
+      const reports  = filteredData.filter(x => (x.type || '').includes('تقرير')).length;
+      statsDiv.innerHTML = `
+        <div class="stat"><span class="stat-label">الإجمالي</span><span class="stat-value">${total}</span></div>
+        <div class="stat stat-project"><span class="stat-label">مشاريع</span><span class="stat-value">${projects}</span></div>
+        <div class="stat stat-report"><span class="stat-label">تقارير</span><span class="stat-value">${reports}</span></div>
+      `;
+    }
+    function renderRow(item, displayIdx) {
+      return `
+        <tr class="${rowClassFor(item.type)}" data-id="${item.row_index}">
+          <td>${displayIdx}</td>
+          <td><strong>${escapeHtml(item.project_name || '—')}</strong></td>
+          <td>${escapeHtml(item.student_1 || '—')}</td>
+          <td>${escapeHtml(item.student_2 || '—')}</td>
+          <td>${escapeHtml(item.student_3 || '—')}</td>
+          <td>${escapeHtml(item.student_4 || '—')}</td>
+          <td>${badgeFor(item.type)}</td>
+          <td><button class="share-btn" data-share="${item.row_index}" title="نسخ الرابط">🔗</button></td>
+        </tr>`;
+    }
+    function render() {
+      filteredData = applySort(applyFilter(allData));
+      updateStats();
+
+      const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const start = (currentPage - 1) * pageSize;
+      const pageData = filteredData.slice(start, start + pageSize);
+
+      if (pageData.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="8" class="empty-msg">📭 لا توجد نتائج مطابقة.</td></tr>`;
+      } else {
+        tableBody.innerHTML = pageData.map((item, i) => renderRow(item, start + i + 1)).join('');
+      }
+
+      pageInfo.textContent = `صفحة ${currentPage} من ${totalPages} — ${filteredData.length} سجل`;
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= totalPages;
+
+      // Update sort indicators
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        const k = th.dataset.sort;
+        const ind = th.querySelector('.sort-ind');
+        if (!ind) return;
+        th.classList.toggle('sorted', k === currentSort.key);
+        ind.textContent = k === currentSort.key ? (currentSort.dir === 'asc' ? '▲' : '▼') : '';
+      });
+    }
+
+    // ---------- Search ----------
+    let searchTimer = null;
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        searchTerm = e.target.value.trim();
+        currentPage = 1;
+        render();
+      }, 150);
+    });
+
+    // ---------- Sort ----------
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (currentSort.key === key) {
+          currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+          currentSort.key = key;
+          currentSort.dir = 'asc';
+        }
+        currentPage = 1;
+        render();
+      });
+    });
+
+    // ---------- Pagination ----------
+    prevBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; render(); } });
+    nextBtn.addEventListener('click', () => {
+      const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+      if (currentPage < totalPages) { currentPage++; render(); }
+    });
+    pageSizeSel.addEventListener('change', (e) => {
+      pageSize = Number(e.target.value);
+      currentPage = 1;
+      render();
+    });
+
+    // ---------- Refresh & Auto ----------
+    refreshBtn.addEventListener('click', () => loadData(false));
+    autoBtn.addEventListener('click', () => {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+        autoBtn.classList.remove('active');
+        autoBtn.textContent = '▶️ تحديث تلقائي';
+        toast('⏸️ تم إيقاف التحديث التلقائي');
+      } else {
+        autoRefreshTimer = setInterval(() => loadData(true), 30000);
+        autoBtn.classList.add('active');
+        autoBtn.textContent = '⏸️ إيقاف';
+        toast('✅ تحديث تلقائي كل 30 ثانية');
+      }
+    });
+
+    // ---------- CSV Export ----------
+    exportBtn.addEventListener('click', () => {
+      if (filteredData.length === 0) { toast('لا توجد بيانات للتصدير', true); return; }
+      const headers = ['#', 'اسم المشروع/التقرير', 'اسم الطالب الأول', 'اسم الطالب الثاني', 'اسم الطالب الثالث', 'اسم الطالب الرابع', 'النوع'];
+      const rows = filteredData.map((x, i) => [
+        i + 1, x.project_name, x.student_1, x.student_2, x.student_3, x.student_4, x.type
+      ]);
+      const csv = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell == null ? '' : cell).replace(/"/g, '""')}"`).join(','))
+        .join('\r\n');
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `projects_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('✅ تم تصدير ' + filteredData.length + ' سجل');
+    });
+
+    // ---------- Print ----------
+    printBtn.addEventListener('click', () => window.print());
+
+    // ---------- Debug ----------
+    debugBtn.addEventListener('click', async () => {
       debugBox.style.display = 'block';
       debugBox.textContent = 'Running diagnostic...';
       try {
         const res = await fetch(WEB_APP_URL + '?action=diagnose&_=' + Date.now(), { cache: 'no-store' });
         const text = await res.text();
-        try {
-          debugBox.textContent = '=== DIAGNOSE OK ===\n' + JSON.stringify(JSON.parse(text), null, 2);
-        } catch {
-          debugBox.textContent = '=== DIAGNOSE (raw, not JSON) ===\n' + text.substring(0, 2000);
-        }
+        try { debugBox.textContent = JSON.stringify(JSON.parse(text), null, 2); }
+        catch { debugBox.textContent = text; }
       } catch (err) {
-        debugBox.textContent = '=== DIAGNOSE FAILED ===\n' + err.message;
+        debugBox.textContent = 'FAILED: ' + err.message;
+      }
+    });
+
+    // ---------- Share ----------
+    function copyShareLink(id) {
+      const url = `${location.origin}${location.pathname}#project=${id}`;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url)
+          .then(() => toast('✅ تم نسخ الرابط'))
+          .catch(() => prompt('انسخ الرابط:', url));
+      } else {
+        prompt('انسخ الرابط:', url);
       }
     }
 
-    refreshBtn.addEventListener('click', loadData);
-    debugBtn.addEventListener('click', runDiagnose);
-    window.addEventListener('DOMContentLoaded', loadData);
+    // ---------- Modal ----------
+    function openModal(item) {
+      if (!item) return;
+      currentModalItem = item;
+      modalBody.innerHTML = `
+        <h2>📄 ${escapeHtml(item.project_name || '—')}</h2>
+        <div class="modal-badge">${badgeFor(item.type)}</div>
+        <div class="modal-details">
+          <div class="detail-row"><span class="detail-label">اسم الطالب الأول</span><span class="detail-value">${escapeHtml(item.student_1 || '—')}</span></div>
+          <div class="detail-row"><span class="detail-label">اسم الطالب الثاني</span><span class="detail-value">${escapeHtml(item.student_2 || '—')}</span></div>
+          <div class="detail-row"><span class="detail-label">اسم الطالب الثالث</span><span class="detail-value">${escapeHtml(item.student_3 || '—')}</span></div>
+          <div class="detail-row"><span class="detail-label">اسم الطالب الرابع</span><span class="detail-value">${escapeHtml(item.student_4 || '—')}</span></div>
+        </div>
+      `;
+      modal.classList.add('active');
+      history.replaceState(null, '', '#project=' + item.row_index);
+    }
+    function closeModal() {
+      modal.classList.remove('active');
+      currentModalItem = null;
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    modalClose.addEventListener('click', closeModal);
+    modalCancel.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+    });
+    modalShare.addEventListener('click', () => {
+      if (currentModalItem) copyShareLink(currentModalItem.row_index);
+    });
+
+    // ---------- Table clicks ----------
+    tableBody.addEventListener('click', (e) => {
+      const shareBtn = e.target.closest('[data-share]');
+      if (shareBtn) {
+        e.stopPropagation();
+        copyShareLink(shareBtn.dataset.share);
+        return;
+      }
+      const tr = e.target.closest('tr[data-id]');
+      if (tr) {
+        const id = tr.dataset.id;
+        const item = allData.find(x => String(x.row_index) === String(id));
+        if (item) openModal(item);
+      }
+    });
+
+    // ---------- Hash routing ----------
+    function handleHash() {
+      const m = location.hash.match(/#project=(\d+)/);
+      if (!m) return;
+      const id = m[1];
+      const item = allData.find(x => String(x.row_index) === String(id));
+      if (item) openModal(item);
+      else if (allData.length > 0) toast('⚠️ المشروع غير موجود', true);
+    }
+    window.addEventListener('hashchange', handleHash);
+
+    // ---------- Init ----------
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadData(false);
+      handleHash();
+    });
   </script>
 </body>
 </html>
